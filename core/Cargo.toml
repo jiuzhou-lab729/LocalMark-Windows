@@ -1,0 +1,15 @@
+[package]
+name = "localmark-core"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+comrak = { version = "=1.4.0", default-features = false }
+ropey = { version = "=1.6.1", default-features = false, features = ["simd"] }
+unicode-segmentation = "1.12"
+
+[dev-dependencies]
+proptest = "1"
+insta = { version = "1", default-features = false }
