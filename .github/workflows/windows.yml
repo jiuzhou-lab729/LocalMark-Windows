@@ -1,0 +1,22 @@
+name: Windows M1
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - name: Check Windows dependency tree
+        shell: pwsh
+        run: |
+          $tree = cargo tree --locked --prefix none --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bad = $tree | Where-Object { $_ -match '^(reqwest|ureq|hyper|curl|wry|webview2)([-\s]|$)' }
+          if ($bad) { throw ($bad -join ', ') }
+      - run: cargo test --workspace --locked
+      - run: cargo build --workspace --locked
